@@ -158,22 +158,18 @@ class Writer(object):
             raise TypeError('Stream must be a writable file')
 
 class TorrentInfo(object):
-    MAND = [ b'announce' , b'info' ]
-    INFO = [ b'name'     , b'piece length' , b'pieces' ]
-    FILE = [ b'length'   , b'files'        , b'path'   ]
-    BITTORRENT = MAND + INFO + FILE
-    INDENT     = '    '
+    MAND   = [ b'announce' , b'info' ]
+    INFO   = [ b'name'     , b'piece length' , b'pieces' ]
+    FILE   = [ b'length'   , b'files'        , b'path'   ]
+    INDENT = '    '
 
-    def __init__(self, file=None, obj=None, strict=False, bittorrent=True):
+    def __init__(self, file=None, obj=None, strict=False):
         if (not file and not obj) or (file and obj):
             raise TypeError('Either `file` or `obj` must be given')
         if file:
             obj = Parser(file).parse()
         self.obj     = obj
         self.strict  = strict
-        self.bt_keys = []
-        if bittorrent:
-            self.bt_keys = self.BITTORRENT
 
     def valid_torrent(self):
         pass
@@ -181,7 +177,10 @@ class TorrentInfo(object):
     def conv(self, string, indent, cut):
         i = self.INDENT*indent
         try:
-            s = string.decode('utf8')
+            if not isinstance(string, str):
+                s = string.decode('utf8')
+            else:
+                s = string
             print(i + s[:(cut or len(s))], end='')
         except UnicodeDecodeError:
             s = string
@@ -215,36 +214,61 @@ class TorrentInfo(object):
         for i in obj:
             self.print_it(i, indent, cut)
 
-    def print_dict(self, obj, indent, cut):
+    def print_dict(self, obj, indent, cut, bad_keys=None):
+        do_not_print = []
+        if bad_keys:
+            do_not_print += bad_keys
         for k in sorted(obj.keys()):
-            if k in self.bt_keys:
-                next
+            if k in do_not_print:
+                continue
             if not ( isinstance(k, bytes) or isinstance(k, str) ):
                 warn = 'Dictionary key (%s) not a string' % str(k)
                 raise Warning(warn)
             self.print_it(k, indent, cut)
             self.print_it(obj[k], indent+1, cut)
 
-    def print_elem(self, obj, key, indent, cut):
-        print(self.INDENT*indent + key.decode('utf8') + ':')
+    def print_elem(self, obj, key, indent, cut, missing='N/A'):
+        self.print_str(key, indent, cut)
         val = obj.get(key, None)
-        if isinstance(val, int):
-            print(self.INDENT*(indent+1), val)
-        elif val:
-            self.conv(val, self.INDENT*(indent+1), cut)
-            print()
-        else:
-            print(self.INDENT*(indent+1) + 'N/A')
+        if not val:
+            val = missing
+        self.print_it(val, indent+1, cut)
 
-    def print_pieces(self, obj, key, indent, cut, ls):
-        print(self.INDENT*indent + key.decode('utf8') + ':')
-        for l in ls:
-            self.conv(l, self.INDENT*(indent+1), cut)
-            print()
+    def print_info(self, obj, indent, cut, full=False):
+        self.print_str(b'info', indent, cut)
+        info = obj.get(b'info', None)
+        err  = '*** MISSING, invalid torrent ***'
+        if not info:
+            self.print_elem(obj, b'info', indent+1, cut, missing=err)
+            return
+        print(self.INDENT*(indent+1) + '{')
+        msg = 'N/A (single file torrent)'
+        self.print_elem(info, b'files', indent+1, cut, missing=msg)
+        msg = 'N/A (multiple file torrent)'
+        self.print_elem(info, b'length'       , indent+1, cut, missing=msg)
+        self.print_elem(info, b'name'         , indent+1, cut, missing=err)
+        self.print_elem(info, b'piece length' , indent+1, cut, missing=err)
+        pieces = info.get(b'pieces', None)
+        if (not pieces) or (not isinstance(pieces, bytes)):
+            self.print_elem({}, b'pieces', indent+1, cut, missing=err)
+        else:
+            self.print_str(b'pieces', indent+1, cut)
+            print('I HAZ PIECES')
+            self.print_pieces(pieces, indent, cut)
+        bkeys = self.INFO + self.FILE
+        if (not self.strict) or full:
+            self.print_dict(info, indent+1, cut, bad_keys=bkeys)
+        print(self.INDENT*(indent+1) + '}')
+
+    def print_pieces(self, obj, indent, cut):
+        pass
 
     def pretty_print(self, full=False, cut=60):
-        print_elem(self.obj, b'announce', 0, cut)
-        print_dict()
-        conv()
-        print()
+        indent = 0
+        print(self.INDENT*(indent) + '{')
+        self.print_elem(self.obj, b'announce', indent, cut)
+        self.print_info(self.obj, indent, cut, full=full)
+        if (not self.strict) or full:
+            self.print_dict(self.obj, indent, cut, bad_keys=self.MAND)
+        print(self.INDENT*(indent) + '}')
 
