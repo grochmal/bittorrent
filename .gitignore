@@ -1,0 +1,9 @@
+# vim
+*.swp
+
+# python 2
+*.pyc
+
+# python 3
+__pycache__
+

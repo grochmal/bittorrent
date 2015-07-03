@@ -6,6 +6,9 @@ class SerializationError(TypeError):
         super(SerializationError, self).__init__(msg)
         self.obj = obj
 
+class InvalidTorrent(SyntaxError):
+    pass
+
 class Parser(object):
     def __init__(self, stream, length_in_bytes=True):
         self.at    = 0
@@ -19,7 +22,7 @@ class Parser(object):
                 self.stream = stream.buffer
             else:                          # file was opened in binary mode
                 self.stream = stream
-        else:                            # it is a string
+        else:                        # it is a string
             if isinstance(stream, str):
                 self.stream = bytes(stream, 'utf8')
             else:
@@ -84,6 +87,7 @@ class Parser(object):
             bt    = self.pop_byte()
             if not bt:
                 self.syntax_error('EOF before the end of string length', bt)
+        # not all strings are utf8, the spec lies
         #return self.read_bytes(slen).decode('utf8')
         return self.read_bytes(slen)
 
@@ -146,8 +150,8 @@ class Parser(object):
         return dt
 
 class Writer(object):
-    def __init__(self, stream=None):
-        if stream and hasttr(stream, 'writable') and stream.writable():
+    def __init__(self, obj, stream=None):
+        if stream and hasattr(stream, 'writable') and stream.writable():
             if hasattr(stream, 'buffer'):  # drop encoding wrapper
                 self.stream = stream.buffer
             else:                          # file was opened in binary mode
@@ -156,8 +160,58 @@ class Writer(object):
             self.stream = io.BytesIO()
         else:
             raise TypeError('Stream must be a writable file')
+        self.obj = obj
 
-class TorrentInfo(object):
+    def write(self):
+        self.write_it(self.obj)
+        self.stream.write(b'\n')
+        if hasattr(self.stream, 'getvalue'):  # io.BytesIO
+            return self.stream.getvalue()
+        else:
+            self.stream.close()
+            return None
+
+    def write_it(self, obj):
+        if isinstance(obj, str):
+            self.write_bytes(bytes(obj, 'utf8'))
+        elif isinstance(obj, bytes):
+            self.write_bytes(obj)
+        elif isinstance(obj, int):
+            self.write_int(obj)
+        elif isinstance(obj, list):
+            self.write_list(obj)
+        elif isinstance(obj, dict):
+            self.write_dict(obj)
+        else:
+            tp = type(obj)
+            raise SerializationError( '%s: cannot serialise object' % tp
+                                    , obj                                )
+
+    def write_bytes(self, obj):
+        l = len(obj)
+        self.stream.write(bytes(str(l), 'utf8'))
+        self.stream.write(b':')
+        self.stream.write(obj)
+
+    def write_int(self, obj):
+        self.stream.write(b'i')
+        self.stream.write(bytes(str(obj), 'utf8'))
+        self.stream.write(b'e')
+
+    def write_list(self, obj):
+        self.stream.write(b'l')
+        for i in obj:
+            self.write_it(i)
+        self.stream.write(b'e')
+
+    def write_dict(self, obj):
+        self.stream.write(b'd')
+        for k in sorted(obj.keys()):
+            self.write_it(k)
+            self.write_it(obj[k])
+        self.stream.write(b'e')
+
+class TorrentMeta(dict):
     MAND   = [ b'announce' , b'info' ]
     INFO   = [ b'name'     , b'piece length' , b'pieces' ]
     FILE   = [ b'length'   , b'files'        , b'path'   ]
@@ -168,11 +222,21 @@ class TorrentInfo(object):
             raise TypeError('Either `file` or `obj` must be given')
         if file:
             obj = Parser(file).parse()
-        self.obj     = obj
-        self.strict  = strict
+        #self.obj     = obj
+        self.update(obj)
+        self.strict = strict
+        if strict and not self.valid():
+            raise InvalidTorrent('Not a valid BitTorrent metainfo mapping')
 
-    def valid_torrent(self):
-        pass
+    def valid(self, verbose=False):
+        keys = self.keys()
+        err  = []
+        for k in self.MAND:
+            if not k in keys:
+                err.append(k)
+                if verbose:
+                    print('Missing %s' % k)
+        # TODO a cleaner way for this
 
     def conv(self, string, indent, cut):
         i = self.INDENT*indent
@@ -253,22 +317,28 @@ class TorrentInfo(object):
             self.print_elem({}, b'pieces', indent+1, cut, missing=err)
         else:
             self.print_str(b'pieces', indent+1, cut)
-            print('I HAZ PIECES')
-            self.print_pieces(pieces, indent, cut)
+            self.print_pieces(pieces, indent+1, cut)
         bkeys = self.INFO + self.FILE
         if (not self.strict) or full:
             self.print_dict(info, indent+1, cut, bad_keys=bkeys)
         print(self.INDENT*(indent+1) + '}')
 
-    def print_pieces(self, obj, indent, cut):
-        pass
+    def print_pieces(self, pieces, indent, cut):
+        SHA1LEN = 40
+        ba      = bytearray(pieces)
+        hexdump = ''.join(map(lambda x: '%02x' % x, ba))
+        sha1s   = [hexdump[i:i+SHA1LEN] for i in range(0,len(hexdump),SHA1LEN)]
+        c       = 1
+        for s in sha1s:
+            self.print_str(s + ' (piece %i)' % c, indent+1, cut)
+            c += 1
 
     def pretty_print(self, full=False, cut=60):
         indent = 0
         print(self.INDENT*(indent) + '{')
-        self.print_elem(self.obj, b'announce', indent, cut)
-        self.print_info(self.obj, indent, cut, full=full)
+        self.print_elem(self, b'announce', indent, cut)
+        self.print_info(self, indent, cut, full=full)
         if (not self.strict) or full:
-            self.print_dict(self.obj, indent, cut, bad_keys=self.MAND)
+            self.print_dict(self, indent, cut, bad_keys=self.MAND)
         print(self.INDENT*(indent) + '}')
 
