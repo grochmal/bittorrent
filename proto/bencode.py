@@ -212,9 +212,23 @@ class Writer(object):
         self.stream.write(b'e')
 
 class TorrentMeta(dict):
-    MAND   = [ b'announce' , b'info' ]
-    INFO   = [ b'name'     , b'piece length' , b'pieces' ]
-    FILE   = [ b'length'   , b'files'        , b'path'   ]
+    VALID_ONE = { b'announce' : bytes
+                , b'info'     : { b'length'       : int
+                                , b'piece length' : int
+                                , b'pieces'       : bytes
+                                }
+                }
+    VALID_MUL = { b'announce' : bytes
+                , b'info'     : { b'files'        : [ { b'length' : int
+                                                      , b'path'   : [ bytes ]
+                                                      }
+                                                    ]
+                                , b'piece length' : int
+                                , b'pieces'       : bytes
+                                }
+                }
+    MAND   = VALID_ONE.keys()
+    INFO   = list(VALID_ONE[b'info'].keys()) + [ b'files' ]
     INDENT = '    '
 
     def __init__(self, file=None, obj=None, strict=False):
@@ -222,21 +236,59 @@ class TorrentMeta(dict):
             raise TypeError('Either `file` or `obj` must be given')
         if file:
             obj = Parser(file).parse()
-        #self.obj     = obj
         self.update(obj)
         self.strict = strict
         if strict and not self.valid():
             raise InvalidTorrent('Not a valid BitTorrent metainfo mapping')
 
-    def valid(self, verbose=False):
-        keys = self.keys()
-        err  = []
-        for k in self.MAND:
-            if not k in keys:
-                err.append(k)
+    def validate_obj(self, obj, valid, path, verbose=False):
+        if type(obj) != type(valid):
+            if verbose:
+                f = (path, type(obj), type(valid))
+                print('Invalid type: %s is a %s but shouild be %s' % f)
+            return False
+        elif isinstance(valid, bytes) or isinstance(valid, int):
+            return True
+        elif isinstance(valid, list):
+            return self.validate_list(obj, valid, path, verbose)
+        elif isinstance(valid, dict):
+            return self.validate_list(obj, valid, path, verbose)
+        else:
+            raise AssertionError('validating object of type %s' % type(obj))
+
+    def validate_list(self, obj, valid, path, verbose=False):
+        v = valid[0]
+        if not len(obj):
+            if verbose:
+                print('List too short: %s is empty' % path)
+            return False
+        for i,l in enumerate(obj):
+            p   = path+(':%i'%i)
+            if not self.validate_obj(l, v, p, verbose):
+                return False
+        return True
+
+    def validate_dict(self, obj, valid, path, verbose=False):
+        for k in sorted(valid.keys()):
+            if not obj.get(k, None):
                 if verbose:
-                    print('Missing %s' % k)
-        # TODO a cleaner way for this
+                    print('Missing key %s: at %s' % (k, path))
+                return False
+            p = path + ':' + k.decode('utf8')
+            if not self.validate_obj(obj[k], valid[k], p, verbose):
+                return False
+        return True
+
+    def valid(self, verbose=False):
+        valid_one = self.validate_obj(self, self.VALID_ONE, '', verbose)
+        valid_mul = self.validate_obj(self, self.VALID_MUL, '', verbose)
+        if valid_one and valid_mul:
+            if verbose:
+                print('Invalid torrent, has both length and files')
+            return False
+        if (not valid_one) and (not valid_mul):
+            return False
+        return True
 
     def conv(self, string, indent, cut):
         i = self.INDENT*indent
@@ -302,7 +354,7 @@ class TorrentMeta(dict):
         self.print_str(b'info', indent, cut)
         info = obj.get(b'info', None)
         err  = '*** MISSING, invalid torrent ***'
-        if not info:
+        if (not info) or (not isinstance(info, dict)):
             self.print_elem(obj, b'info', indent+1, cut, missing=err)
             return
         print(self.INDENT*(indent+1) + '{')
@@ -318,7 +370,7 @@ class TorrentMeta(dict):
         else:
             self.print_str(b'pieces', indent+1, cut)
             self.print_pieces(pieces, indent+1, cut)
-        bkeys = self.INFO + self.FILE
+        bkeys = self.INFO
         if (not self.strict) or full:
             self.print_dict(info, indent+1, cut, bad_keys=bkeys)
         print(self.INDENT*(indent+1) + '}')
