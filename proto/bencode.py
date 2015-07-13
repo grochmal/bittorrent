@@ -159,9 +159,9 @@ class Writer(object):
             raise TypeError('Stream must be a writable file')
         self.obj = obj
 
-    def write(self):
+    def write(self, end=b'\n'):
         self.write_it(self.obj)
-        self.stream.write(b'\n')
+        self.stream.write(end)
         if hasattr(self.stream, 'getvalue'):  # io.BytesIO
             return self.stream.getvalue()
         else:

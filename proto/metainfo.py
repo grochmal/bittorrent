@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import sys, os, hashlib
+from bencode import Parser, Writer
 
 class InvalidTorrent(SyntaxError):
     pass
@@ -36,7 +37,7 @@ class DataFile(object):
     TIMEOUT = 16  # wait 16 seconds for a lock or crash
                   # something must have gone very wrong
 
-    def __init__(self, basedir, path, length)
+    def __init__(self, basedir, path, length):
         self.length = length
         self.name   = basedir
         self.btpath = path
@@ -63,7 +64,7 @@ class DataFile(object):
     def write_piece(self, data, begin=0):
         bytes = data[:(self.length-begin)]
         self.lock.acquire(timeout=TIMEOUT)
-        with open(self.path, 'r+b')
+        with open(self.path, 'r+b') as f:
             if begin:
                 f.seek(begin)
             f.write(bytes)
@@ -105,6 +106,8 @@ class TorrentMeta(dict):
         self.strict = strict
         if strict and not self.valid():
             raise InvalidTorrent('Not a valid BitTorrent metainfo mapping')
+        info_bytes = Writer(self.get(b'info', b'')).write()
+        self.hash  = hashlib.sha1(info_bytes).digest()
 
     def validate_obj(self, obj, valid, path, verbose=False):
         if not isinstance(obj, type(valid)):
