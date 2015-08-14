@@ -1,0 +1,191 @@
+\documentclass[hyperref={colorlinks=true}]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+
+\mode<presentation>
+{
+  \usetheme{Warsaw}
+  \usecolortheme{seahorse}
+  \usecolortheme{orchid}
+  \setbeamercovered{transparent}
+}
+
+\title{BITTORRENT SECURITY \\ phase 1 report}
+\author{Michal Grochmal
+  <\href{mailto:grochmal@member.fsf.org}{grochmal@member.fsf.org}>}
+\institute{Queen Mary University of London}
+\date{August 2015}
+\subject{Exploit Design}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \tableofcontents[pausesections]
+\end{frame}
+
+\section{BitTorrent Overview}
+
+\subsection{How big is BitTorrent?}
+\begin{frame}{How big is BitTorrent?}
+  \begin{itemize}
+    \item Most popular peer to peer network.
+    \item The protocol is open and extensible.
+    \item Different clients implement distinct extensions, still different
+clients can interoperate to good extent.
+    \item Responsible for more than 40\% of internet traffic (before video
+streaming services).
+    \item Unfortunately the protocol is ambiguous in certain places and there
+is no standard extension negotiation.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{BitTorrent Clients}
+  Popularity of different BitTorrent clients is skewed.
+ \begin{block}{BitTorrent market share}
+   \begin{tabular}{l|r|l}
+client              & market share  & source code available? \\
+   \hline
+   \hline
+uTorrent            &        49.3\% & no                     \\
+Vuze (Azureus)      &        19.2\% & yes                    \\
+BitTorrent mainline &        10.0\% & yes (not maintained)   \\
+BitComet            &         4.2\% & no                     \\
+Transmission        &         3.7\% & yes                    \\
+libtorrent/rtorrent &         0.5\% & yes                    \\
+Other/Unknown       &         4.7\% & N/A                    \\
+   \end{tabular}
+ \end{block}
+\end{frame}
+
+\subsection{Architecture Overview}
+\begin{frame}{Architecture Overview}
+  \begin{itemize}
+    \item A metadata file (.torrent).
+    \item Files are divided into pieces of given size, pieces are SHA1 hashed.
+    \pause
+    \item A tracker will give information about all computers that are
+interested in downloading and/or uploading the files described in the metadata
+file.
+    \item A client to communicate with the tracker and other clients on
+different machines (peers).
+    \pause
+    \item The single metadata file, the tracker and all booted clients are the
+*swarm*.
+    \item Clients and trackers are part of several swarms at the same time.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Architecture Diagram}
+  TODO
+\end{frame}
+
+\section{Security in BitTorrent}
+
+\subsection{Current Research}
+\begin{frame}{Current Research}
+  Literature deals with BitTorrent as a distributed system for the purposes of
+security.  The objective is to destroy the swarm.
+  \pause
+  \begin{description}
+    \item[Free rider attacks] \hfill \\
+      download but do not upload data.
+    \item[Sybil attack] \hfill \\
+      acquire several IDs from tracker.
+    \item[False possession attack] \hfill \\
+      lies about having rare pieces until they disappear from the swarm.
+    \item[Eclipse attack] \hfill \\
+      several sybils that always choke their peers.
+  \end{description}
+\end{frame}
+
+\subsection{This Research}
+\begin{frame}{This Research}
+  \begin{itemize}
+    \item Clients need to do a lot of parsing for metadata and extension
+negotiation.
+    \item We shall be able to explore weaknesses in the clients to run a
+connect back shellcode.
+    \item The specification itself do not address certain security issues:
+\hfill \\
+      \begin{itemize}
+        \item Arbitrary directory transversal is possible.
+        \item String encoding can only be verified after the entire string is
+read.
+        \item No limits for string size.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\subsection{Anonymity}
+\begin{frame}{Anonymity}
+  \begin{itemize}
+    \item \href{http://www.tribler.org/}{tribler} is a BitTorrent client
+running over a Tor-like network.
+    \item It allows for use of several proxies to increase anonymity.
+    \item No single proxy can track what tribler is doing.
+    \item Not a complete anonymity system yet, but it is being worked on.
+    \pause
+    \item Yet, any anonymity enhancement is only as good as a client is
+resistant to attacks.
+  \end{itemize}
+\end{frame}
+
+\section{Initial Implementation}
+
+\subsection{Prototype Implementation}
+\begin{frame}{Initial Plan}
+  \begin{itemize}
+    \item Prototype client for a single swarm.
+    \item Needs to talk to several trackers (due to extensions) and maintain a
+unified peer list.
+    \item Keep peer list and tracker state between reboots
+    \item Run a connection and a thread for each peer.
+    \item Read/write files (pieces) on disk.
+    \item Monitor and choke/unchoke connected peers.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{After Further Thought}
+  \begin{itemize}
+    \item Locking hell.
+    \item Easy DoS on a high performance network (Gigabit?).
+    \pause
+    \item Instead we shall use an Erlang-like threading model.
+    \item The issue is that the system would stop being consistent all the
+time.  It would work towards an eventual consistency.
+    \item Eventual consistency is OK for a BitTorrent client because we can
+check consistency at any moment against the SHA1 hashes in the metadata.
+  \end{itemize}
+\end{frame}
+
+\subsection{Eventual Consistency}
+\begin{frame}{Eventual Consistency}
+  \begin{itemize}
+    \item The current steps in the implementation are in Python 3, which do not
+have an Erlang-like threading model (actors).
+    \item Thankfully it turns out that it is rather easy to implement in Python 3.
+    \item Eventual consistency is popular in distributed systems and BitTorrent
+is often seen as a distributed system, therefore it makes perfect sense.
+    \item The DoS on a high performance network becomes harder.
+    \item No green threads, it does not make sense for BitTorrent.
+  \end{itemize}
+\end{frame}
+
+\subsection{Design}
+\begin{frame}{Booting and State}
+  TODO
+\end{frame}
+
+\begin{frame}{Python Actors}
+  TODO
+\end{frame}
+
+\end{document}
+
