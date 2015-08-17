@@ -31,6 +31,9 @@ phase1.pdf: pahse1.tex $(BIB)
 	$(LATEX) $<
 	$(LATEX) $<
 
+%.pdf: %.svg
+	inkscape -z --export-pdf=$@ --export-text-to-path $<
+
 .PRECIOUS: %.aux
 %.aux: %.tex
 	$(LATEX) $<
