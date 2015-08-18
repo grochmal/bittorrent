@@ -5,6 +5,8 @@
 \usepackage{lmodern}
 \usepackage{textcomp}
 
+\usepackage{graphicx}
+
 \mode<presentation>
 {
   \usetheme{Warsaw}
@@ -83,7 +85,9 @@ different machines (peers).
 \end{frame}
 
 \begin{frame}{Architecture Diagram}
-  TODO
+  \begin{figure}
+    \includegraphics[width=0.9\linewidth]{arch-overview.pdf}
+  \end{figure}
 \end{frame}
 
 \section{Security in BitTorrent}
@@ -180,11 +184,15 @@ is often seen as a distributed system, therefore it makes perfect sense.
 
 \subsection{Design}
 \begin{frame}{Booting and State}
-  TODO
+  \begin{figure}
+    \includegraphics[width=0.9\linewidth]{boot-sequence.pdf}
+  \end{figure}
 \end{frame}
 
 \begin{frame}{Python Actors}
-  TODO
+  \begin{figure}
+    \includegraphics[width=0.9\linewidth]{eventual-consistency.pdf}
+  \end{figure}
 \end{frame}
 
 \end{document}

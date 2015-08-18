@@ -2,13 +2,15 @@
 LATEX  = pdflatex
 BIBTEX = bibtex
 RM     = rm -f
-BIB    = phase1.bib
 LTFS   = *.aux *.lof *.log *.lot *.fls *.out *.toc
 DOCS   = *.dvi *.pdf
 BIBS   = *.bbl *.blg
 IDXS   = *.idx *.ilg *.ind *.ist
 BEAM   = *.nav *.snm
 OTHER  = *.acn *.acr *.glg *.glo *.gls *.brf *.lol
+
+DIAG   = arch-overview.pdf boot-sequence.pdf eventual-consistency.pdf
+BIB    = phase1.bib
 
 all: pres.pdf
 
@@ -17,7 +19,7 @@ all: pres.pdf
 rept: phase1.pdf
 pres: pres.pdf
 
-phase1.pdf: pahse1.tex $(BIB)
+phase1.pdf: phase1.tex $(BIB)
 	$(LATEX) $<
 	$(LATEX) $<
 
@@ -26,7 +28,7 @@ phase1.pdf: pahse1.tex $(BIB)
 # one to generate \tableofcontents with pausesections
 # and one to correct \tableofcontents with the moved pages
 # after pausesections
-%.pdf: %.tex
+pres.pdf: pres.tex $(DIAG)
 	$(LATEX) $<
 	$(LATEX) $<
 	$(LATEX) $<
