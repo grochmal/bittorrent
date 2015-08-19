@@ -37,12 +37,12 @@
 \subsection{How big is BitTorrent?}
 \begin{frame}{How big is BitTorrent?}
   \begin{itemize}
-    \item Most popular peer to peer network.
+    \item Most popular \emph{peer to peer} network.
     \item The protocol is open and extensible.
-    \item Different clients implement distinct extensions, still different
+    \item Different clients implement distinct extensions, still, different
 clients can interoperate to good extent.
-    \item Responsible for more than 40\% of internet traffic (before video
-streaming services).
+    \item Responsible for more than 40\% of internet traffic (before the rise
+of video streaming services).
     \item Unfortunately the protocol is ambiguous in certain places and there
 is no standard extension negotiation.
   \end{itemize}
@@ -70,16 +70,17 @@ Other/Unknown       &         4.7\% & N/A                    \\
 \begin{frame}{Architecture Overview}
   \begin{itemize}
     \item A metadata file (.torrent).
-    \item Files are divided into pieces of given size, pieces are SHA1 hashed.
+    \item Files are divided into \emph{pieces} of given size, pieces are SHA1
+hashed.
     \pause
-    \item A tracker will give information about all computers that are
+    \item A \emph{tracker} will give information about all computers that are
 interested in downloading and/or uploading the files described in the metadata
 file.
-    \item A client to communicate with the tracker and other clients on
+    \item A \emph{client} to communicate with the tracker and other clients on
 different machines (peers).
     \pause
-    \item The single metadata file, the tracker and all booted clients are the
-*swarm*.
+    \item The single metadata file, the tracker and all interconnected clients
+are the \emph{swarm}.
     \item Clients and trackers are part of several swarms at the same time.
   \end{itemize}
 \end{frame}
@@ -94,11 +95,11 @@ different machines (peers).
 
 \subsection{Current Research}
 \begin{frame}{Current Research}
-  Literature deals with BitTorrent as a distributed system for the purposes of
-security.  The objective is to destroy the swarm.
+  In the security realm literature deals with BitTorrent as a distributed
+system, where the objective of an \emph{attack} is to destroy the swarm.
   \pause
   \begin{description}
-    \item[Free rider attacks] \hfill \\
+    \item[Free rider attack] \hfill \\
       download but do not upload data.
     \item[Sybil attack] \hfill \\
       acquire several IDs from tracker.
@@ -112,10 +113,10 @@ security.  The objective is to destroy the swarm.
 \subsection{This Research}
 \begin{frame}{This Research}
   \begin{itemize}
-    \item Clients need to do a lot of parsing for metadata and extension
+    \item Clients need to do a lot of \emph{parsing} for metadata and extension
 negotiation.
     \item We shall be able to explore weaknesses in the clients to run a
-connect back shellcode.
+connect back \emph{shellcode}.
     \item The specification itself do not address certain security issues:
 \hfill \\
       \begin{itemize}
@@ -130,14 +131,15 @@ read.
 \subsection{Anonymity}
 \begin{frame}{Anonymity}
   \begin{itemize}
-    \item \href{http://www.tribler.org/}{tribler} is a BitTorrent client
-running over a Tor-like network.
-    \item It allows for use of several proxies to increase anonymity.
+    \item \href{http://www.tribler.org/}{tribler} is a BitTorrent client that
+runs over a Tor-like network.
+    \item It is capable to route traffic through \emph{several proxies} to
+increase anonymity.
     \item No single proxy can track what tribler is doing.
     \item Not a complete anonymity system yet, but it is being worked on.
     \pause
     \item Yet, any anonymity enhancement is only as good as a client is
-resistant to attacks.
+resistant to \emph{attacks}.
   \end{itemize}
 \end{frame}
 
@@ -146,26 +148,26 @@ resistant to attacks.
 \subsection{Prototype Implementation}
 \begin{frame}{Initial Plan}
   \begin{itemize}
-    \item Prototype client for a single swarm.
+    \item Prototype client for a \emph{single swarm}.
     \item Needs to talk to several trackers (due to extensions) and maintain a
 unified peer list.
-    \item Keep peer list and tracker state between reboots
+    \item Keep peer list and tracker state between reboots.
     \item Run a connection and a thread for each peer.
-    \item Read/write files (pieces) on disk.
-    \item Monitor and choke/unchoke connected peers.
+    \item Read/write files (pieces) from/to disk.
+    \item Monitor and \emph{choke}/\emph{unchoke} connected peers.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{After Further Thought}
   \begin{itemize}
     \item Locking hell.
-    \item Easy DoS on a high performance network (Gigabit?).
+    \item Easy DoS on a high performance network (e.g. gigabit).
     \pause
     \item Instead we shall use an Erlang-like threading model.
     \item The issue is that the system would stop being consistent all the
-time.  It would work towards an eventual consistency.
-    \item Eventual consistency is OK for a BitTorrent client because we can
-check consistency at any moment against the SHA1 hashes in the metadata.
+time.  Instead it would work towards \emph{eventual consistency}.
+    \item Eventual consistency is OK for a BitTorrent client since we can check
+consistency at any moment against the SHA1 hashes in the metadata.
   \end{itemize}
 \end{frame}
 
@@ -174,11 +176,12 @@ check consistency at any moment against the SHA1 hashes in the metadata.
   \begin{itemize}
     \item The current steps in the implementation are in Python 3, which do not
 have an Erlang-like threading model (actors).
-    \item Thankfully it turns out that it is rather easy to implement in Python 3.
+    \item Thankfully it turns out that it is rather easy to implement in Python
+3.
     \item Eventual consistency is popular in distributed systems and BitTorrent
 is often seen as a distributed system, therefore it makes perfect sense.
     \item The DoS on a high performance network becomes harder.
-    \item No green threads, it does not make sense for BitTorrent.
+    \item No green threads will be used, it does not make sense for BitTorrent.
   \end{itemize}
 \end{frame}
 
