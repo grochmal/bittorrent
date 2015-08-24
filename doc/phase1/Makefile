@@ -19,7 +19,7 @@ all: pres
 rept: phase1-rept.pdf
 pres: phase1-pres.pdf
 
-phase1-rept.pdf: phase1-rept.tex $(BIB)
+phase1-rept.pdf: phase1-rept.tex phase1-rept.bbl $(BIB)
 	$(LATEX) $<
 	$(LATEX) $<
 

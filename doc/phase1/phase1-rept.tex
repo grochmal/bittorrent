@@ -7,8 +7,9 @@
 
 \usepackage{parskip}
 \usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{graphicx}
 %\usepackage{multirow}
-%\usepackage{booktabs}
 
 \title{BitTorrent Security: Phase 1 Report}
 \author{Michal Grochmal
@@ -105,7 +106,7 @@ and a high probability of bugs while processing user supplied data.
 BitTorrent is responsible for more than 40\% of internet traffic\footnote{
 \href{http://www.christopher-parsons.com/Main/wp-content/uploads/2009/04/ipoque-internet-study-08-09.pdf}
 {www.christopher-parsons.com/Main/wp-content/uploads/2009/04/ipoque-internet-study-08-09.pdf}
-therefore we can be confident that many people use BitTorrent clients.  If
+} therefore we can be confident that many people use BitTorrent clients.  If
 serious security risks can be found in BitTorrent clients these will impact a
 big number of users.
 
@@ -138,14 +139,27 @@ BitTorrent clients is much easier if the source code is available, yet not all
 clients make their source code available.  Table \ref{tab:market} shows the
 \emph{market share} and whether the \emph{source code} is available for the
 most common BitTorrent clients, it is combined from data available at
-tribler\footnote{ \href{http://forum.tribler.org/viewtopic.php?f=2&t=368}
-{forum.tribler.org/viewtopic.php?f=2&t=368} } and torrentfreak\footnote{
+tribler\footnote{ \href{http://forum.tribler.org/viewtopic.php?f=2\&t=368}
+{forum.tribler.org/viewtopic.php?f=2\&t=368} } and torrentfreak\footnote{
 \href{http://torrentfreak.com/utorrent-keeps-bittorrent-lead-bitcomet-fades-away-110916/}
 {torrentfreak.com/utorrent-keeps-bittorrent-lead-bitcomet-fades-away-110916/} }
 
 % clever trick to clear the pages before chapter openings
 \clearpage{\pagestyle{empty}\cleardoublepage}
 \chapter{BitTorrent Architecture}
+
+\begin{figure*}[bt]
+\centering
+\includegraphics[width=\textwidth]{arch-overview}
+\caption[Architecture Overview]{BitTorrent Architecture.  Dotted lines
+represent communication with the tracker which inform peers of other peers.
+Strong lines are connections between peers that know of each other and
+negotiate pieces, request download of pieces and are either chocked or unchoked
+on this download.  A tracker serves lists of peers across several swarms.  A
+machine can be several peers at the same time, but it needs to connect
+separately to the tracker as each peer.}
+\label{fig:arch}
+\end{figure*}
 
 A metadata file (.torrent) describes what is being distributed
 
@@ -341,6 +355,18 @@ A description of it
 
 \section{The work that will be done}
 
+\begin{figure*}[bt]
+\centering
+\includegraphics[width=\textwidth]{boot-sequence}
+\caption[Client Boot]{A BitTorrent Client responsibilities. A BitTorrent client
+must be multithreaded, it must at the same time manage communication with
+several trackers, several peers and the filesystem.  The figure describes the
+responsibilities needed to maintain a download from a single swarm, extending
+this to several swarms requires the duplication of all threads.  Threads are
+represented by the letter \texttt{T} and queues by the letter \texttt{Q}.}
+\label{fig:btseq}
+\end{figure*}
+
 TODO
 
 On the other hand we plan to build attacks on the BitTorrent clients as
@@ -349,6 +375,16 @@ applications.
 Prototype client
 
 How it is based on the spec
+
+\begin{figure*}[bt]
+\centering
+\includegraphics[width=\textwidth]{eventual-consistency}
+\caption[Eventual Consistency]{A single thread and its communication with other
+threads and the external world.}
+\label{fig:evcon}
+\end{figure*}
+
+\nocite{schafer2009,sirivianos2007,timpanaro2011,defrawy2011,zeilemaker2011}
 
 % clever trick to clear the pages before chapter openings
 \clearpage{\pagestyle{empty}\cleardoublepage}
