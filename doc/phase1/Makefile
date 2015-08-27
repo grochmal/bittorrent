@@ -14,12 +14,12 @@ BIB    = phase1.bib
 
 all: pres
 
-# .PHONY: three pres
-
+.PHONY: rept pres
 rept: phase1-rept.pdf
 pres: phase1-pres.pdf
 
-phase1-rept.pdf: phase1-rept.tex phase1-rept.bbl $(BIB)
+# the order of the dependencies is important
+phase1-rept.pdf: phase1-rept.tex $(DIAG) phase1-rept.bbl $(BIB)
 	$(LATEX) $<
 	$(LATEX) $<
 
