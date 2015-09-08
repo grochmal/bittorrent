@@ -47,13 +47,17 @@ File sharing networks, peer-to-peer networks and distributed systems are all
 ways to see \emph{BitTorrent}, a specification and system to share files in a
 distributed manner.  All three fields are intermingled, yet neither of them has
 a strong background of \emph{security analysis}.  BitTorrent grew out of
-failures of previous file sharing networks like Napster and Gnutella and
-therefore focused on robustness through decentralisation and scalability.
-Several improvements in these areas make BitTorrent better in the security
-real.  Yet, research work reveal several shortcoming in the security of
-BitTorrent as a distributing system and as a stand alone application.
-
-TODO Add the phrase about 40\% of internet traffic
+failures of previous file sharing networks like Napster and Gnutella and,
+therefore, it focused on robustness through decentralisation and scalability.
+One of the main reasons for the failure of these previous file sharing networks
+was a design that would not ensure the privacy of the network.  BitTorrent
+design focuses more on security than its predecessors and several measures were
+taken to improve the privacy in BitTorrent networks.  Yet, research work reveal
+several shortcomings in the security of BitTorrent as a distributing system and
+as a stand alone application.  BitTorrent is a very popular file sharing
+network, during its peak BitTorrent was responsible for 40\% of internet
+traffic.  Therefore security issues in BitTorrent affect a large number of
+people.
 \end{abstract}
 
 \newpage
@@ -78,7 +82,7 @@ In a \emph{peer-to-peer} network the workload is divided between all peers.
 Contrary to the traditional \emph{client-server} architecture in a peer-to-peer
 network each peer is equally privileged, and every peer acts as a client and as
 a server.  To join a BitTorrent network a peer uses a \emph{BitTorrent client},
-which despite its name acts as a client and as a server as part of the
+which, despite its name, acts as a client and as a server as part of the
 peer-to-peer network.
 
 \section{Exploit Possibility}
@@ -87,7 +91,7 @@ Since BitTorrent clients implement \emph{different specification extensions} in
 different ways and need to support communicating with clients that use even
 different extensions, several negotiation methods and stream parsers are
 present in the clients.  The big number of parsers means that there is a high
-possibility of bugs in code that process user supplied data.  Depending of the
+possibility of bugs in code that process user supplied data.  Depending on the
 severity of the bug, it is likely that we can exploit it to crash the client
 (denial of service) or even to gain control of the execution flow of the
 running process.
@@ -120,22 +124,21 @@ In the past BitTorrent was responsible for as much as 40\% of internet traffic
 clients.  If serious security risks can be found in BitTorrent clients these
 will impact a big number of users.
 
-TODO: shutdown of what?
-
 Contrary to earlier peer-to-peer and/or file sharing networks BitTorrent is
-much more robust against shutdown.  It is very hard to stop a BitTorrent
-network once it is started, also it is hard to find what is downloaded and what
-is uploaded.  Yet, with the increase of computation power it might be possible
-to pinpoint some of the data to the users downloading it.  To solve this issue
+much more robust against the shutdown of its network.  It is very hard to stop
+a BitTorrent network once it is started, also it is hard to find what is
+downloaded and what is uploaded thanks to several protocol extensions.  Yet,
+with the increase of computation power it might be possible to pinpoint some of
+the data to the users downloading it \cite{liogkas2006}.  To solve this issue
 clients like tribler \cite{zeilemaker2011} build several anonymity mechanisms
 into BitTorrent, although these are not yet mature.
 
-BitTorrent is a very good file sharing network for \emph{lawful files}.
-Several GNU/Linux distributions use BitTorrent as its main distribution method
-since it saves bandwidth of the server.  Microsoft also uses a specification
-very similar to BitTorrent for updates of its newest operating system.
-Therefore, it is not true to argue that BitTorrent is used only for unlawful
-purposes.
+BitTorrent is a popular file sharing network for \emph{operating system
+distribution}.  Several GNU/Linux distributions (CentOS \cite{centos2004},
+Fedora \cite{fedora2003}, Debian \cite{debian1993}, and several others) use
+BitTorrent as its main distribution method since it saves bandwidth of the
+server.  Microsoft also uses a specification similar to BitTorrent for updates
+of its newest operating system \cite{warren2015}.
 
 \subsection{BitTorrent Client Market Share}
 
@@ -178,16 +181,17 @@ data available at torrentfreak \cite{vandersar2011} and tribler
 
 The most popular BitTorrent client \emph{uTorrent} is the work of the people
 that created and maintained the mainline BitTorrent before it was abandoned.
-uTorrent was the first to implement uTP, a protocol based on UDP that has its
-own congestion management.  BitTorrent sends many synchronization messages and
-these are prioritised as high as any other TCP traffic, this was a problem in
-which BitTorrent ``slowed down'' the network.  uTP is resistant to lost
-messages and do not tries to maintain a connection as TCP, this allows for uTP
-to be prioritised lower than TCP traffic in the network.  Given that BitTorrent
-is robust against lost synchronisation messages, the introduction of uTP
-allowed it to operate together with other network services.
-
-TODO: something different from ``slowed down''
+uTorrent was the first to implement uTP, a BitTorrent protocol extension that
+communicates by UDP packets and has its own congestion management.  Before the
+introduction of uTP, BitTorrent did send all its file transfer and
+synchronisation messages over TCP.  BitTorrent sends many synchronization
+messages and these are prioritised as high as any other TCP traffic if send by
+TCP packets, this was a problem in which BitTorrent used the majority of the
+available bandwidth and therefore slowed down the network.  uTP is resistant to
+lost messages and do not maintains a connection as TCP, this allows for uTP to
+be prioritised lower than TCP traffic in the network.  Given that BitTorrent is
+robust against lost synchronisation messages, the introduction of uTP allowed
+it to operate together with other network services.
 
 % clever trick to clear the pages before chapter openings
 \clearpage{\pagestyle{empty}\cleardoublepage}
@@ -226,6 +230,12 @@ other is by requesting a \emph{tracker} for a list of peers, which the
 \emph{tracker} maintains.  A peer that requests a list of peers is also added
 to the list of peers.
 
+The peer requesting a list of peers receives \emph{50 peers} to connect to, or
+less if the torrent has a smaller number of peers.  The peer then randomly
+selects which to connect to.  In common practice all peers are tried until
+30-35 connections are established (these include connections that are made by
+other peers to this peer).
+
 Users (peers) are either \emph{seeders} or \emph{leechers}.  \emph{Seeders} are
 peers that already have all the files described in the torrent and only upload
 them to other peers.  \emph{Leechers} are peers that are downloading the files.
@@ -244,13 +254,14 @@ transferring small files is more efficient in small pieces and large files in
 big pieces: more pieces give a better cooperation chance but too many pieces
 are hard to maintain metadata about.
 
-Sometimes two peers cannot transfer an \emph{entire} piece over the connection,
-either because UDP (uTP) is used or the TCP connection is interrupted.  The
-pieces are further subdivided into \emph{blocks} which are the smallest chunks
-of data exchanged between peers.  A peer receiving a piece must keep track of
-received blocks and build the piece from them.  There are no checksums for the
-blocks in the torrent file, therefore the integrity can only be verified after
-all blocks are collected into the piece.
+A single piece size is often of several megabytes and sometimes two peers
+cannot transfer an \emph{entire} piece over the connection, either because UDP
+(uTP) is used or the TCP connection is interrupted.  The pieces are further
+subdivided into \emph{blocks} which are the smallest chunks of data exchanged
+between peers.  A peer receiving a piece must keep track of received blocks and
+build the piece from them.  There are no checksums for the blocks in the
+torrent file, therefore the integrity can only be verified after all blocks are
+collected into the piece.
 
 \section{How the Process is Started}
 
@@ -289,9 +300,9 @@ download.  This negotiation happens several times before all pieces are
 downloaded.
 
 Whilst Alice downloads the files from Bob, Charlie visits Bob's website,
-download the torrent file and load it into his BitTorrent client.  Charlie will
-then be directed by the tracker to download pieces of the files from both Bob
-and Alice, even \emph{before Alice has completed her download}.
+downloads the torrent file and loads it into his BitTorrent client.  Charlie
+will then be directed by the tracker to download pieces of the files from both
+Bob and Alice, even \emph{before Alice has completed her download}.
 
 Once a \emph{leecher} finishes the download it becomes a \emph{seeder} and
 keeps uploading file pieces to the network.  The more peers (seeders and
@@ -308,17 +319,21 @@ the orange box in the middle is part of the left and centre swarms as two
 independent peers.  All peers in the left swarm communicate with the tracker in
 the middle, note that not all peers in the swarm are connected to all other
 peers in the swarm.  The swarm in the middle is managed by both trackers, some
-peers talk to both trackers whilst others talk to only one of them.  The full
-behaviour of several BitTorrent swarms quickly becomes very complex.
+peers talk to both trackers whilst others talk to only one of them.
+
+% Agree, this sentence means pretty much nothing
+%The full behaviour of several BitTorrent swarms quickly becomes very complex.
 
 \section{Piece Negotiation}
 
 When a peer connects to another peer they negotiate a piece that can be
 transfered from the connecting peer to the connected peer.  Both peers exchange
-\emph{bitfields} of the pieces they have and the downloading (connecting) peer
-requests the download of a piece that it does not have.  The peer requesting is
-known as an \emph{interested peer}.  The \emph{uploading peer} decides whether
-it will serve (upload) the \emph{piece} (in full or in blocks) or ask the
+\emph{bitfields} of the pieces they have.  The bitfield is a long string (as
+long as all pieces in the torrent) populated with a 1 for every piece the peer
+has and with a 0 for every piece it does not have.  The downloading
+(connecting) peer requests the download of a piece that it does not have.  The
+peer requesting is known as an \emph{interested peer}.  The \emph{uploading
+peer} decides whether it will serve (upload) the \emph{piece} or ask the
 interested peer to wait \cite{konrath2007}.  The connected peer also connects
 to the connecting peer and goes through the same negotiation in the opposite
 direction.
@@ -345,10 +360,11 @@ evaluation based on a \emph{principle of reciprocity}.
 \subsection{Reciprocity}
 
 The principle of \emph{reciprocity} increases cooperation between groups of
-peers inside the \emph{swarm}.  Each peer connects to several of other peers,
-say 30, and from them it selects a smaller number of peers, say 6, that it
-calls \emph{unchoked}.  It selects the unchoked peers from the peers that are
-interested in some piece that the client currently have.
+peers inside the \emph{swarm}.  As we saw in the previous section, each peer
+connects to several other peers, say 30, and from them it selects a smaller
+number of peers, say 6, that it calls \emph{unchoked}.  It selects the unchoked
+peers from the peers that are interested in some piece that the client
+currently have.
 
 The unchoking happens in \emph{rounds} of a couple of seconds, say 3 seconds.
 Each 3 seconds a peer will select 6 best peers (we will define \emph{best} in a
@@ -377,11 +393,11 @@ downloading and uploading several groups of files at the same time.  The fact
 that BitTorrent clients are connected to several swarms at once results in
 different implementations of the reciprocity principle.
 
-Ambiguous behaviour happens because some BitTorrent clients evaluate choking
-and unchoking of peers only within a \emph{single swarm} (i.e.~a single torrent
-file), whilst other clients evaluate it based on \emph{all swarms}
-\cite{zeilemaker2011} currently connected to (or connected once upon a time) by
-the client.
+Inconsistent behaviour on how distinct BitTorrent clients select peers to be
+unchoked happens because some BitTorrent clients evaluate choking and unchoking
+of peers only within a \emph{single swarm} (i.e.~a single torrent file), whilst
+other clients evaluate it based on \emph{all swarms} \cite{zeilemaker2011}
+currently connected to (or connected once upon a time) by the client.
 
 \subsection{Piece Selection}
 
@@ -410,12 +426,27 @@ replicated to another peer, this way preventing or postponing swarm failure.
 
 \section{Peer Lists Provided by a Tracker}
 
-When a peer connects to a tracker it issues a request for a number IPs of other
-peers.  The tracker responds the request with a \emph{random} assortment of
-peer IPs and a time after which the peer should \emph{repeat its request to the
-tracker}.  The tracker uses these repeated requests as life beats of the peers
-in the swarm, i.e.~a peer that do not repeat the request is considered dead and
-its IP will not be given to other peers.
+When a peer connects to a tracker it issues a request for a list of IPs of
+other peers.  The tracker responds the request with a \emph{random} assortment
+of peer IPs and a time after which the peer should \emph{repeat its request to
+the tracker}.  The tracker uses these repeated requests as life beats of the
+peers in the swarm, i.e.~a peer that do not repeat the request is considered
+dead and its IP will not be given to other peers.
+
+A single computer can run more than one BitTorrent client.  This is easy when
+the machine has several IPs, but can be managed without it.  A BitTorrent
+protocol extension adds and standardises \emph{IDs for peers}.  When connecting
+to a tracker a peer informs the tracker of its IP and also provides a randomly
+generated ID.  This ID must be then repeated to all communications with the
+tracker.  If requests with different IDs come from the same IP the tracker will
+consider them as separate peers.  Originally the extension was developed to
+allow several computers behind a NAT to run as peers in the same swarm.
+
+If the tracker know of peer IPs with several IDs for a single swarm it sends
+them as \emph{separate peers} in the peer list (the IP is duplicated).  A
+BitTorrent client that receives such a list may treat the IDs as separate peers
+or reject one of the IDs at its choice.  Yet today, most BitTorrent clients
+support identifying separate peers (by ID) within a single IP.
 
 A peer keeps a list of other peer IPs and stays connected to a \emph{subset} of
 them.  If one connected peer shuts down or disconnects another peer is selected
@@ -432,7 +463,7 @@ to be returned zero peer IPs (saving bandwidth).
 \chapter{Attacks}
 
 Peer-to-peer is a popular network application, and BitTorrent is a popular
-application within peer-to-peer, therefore several attack have been devised
+application within peer-to-peer, therefore several attacks have been devised
 against BitTorrent swarms.  Yet, the vast majority of the devised attacks see
 BitTorrent as a \emph{distributed system} and try to interfere with the
 effectiveness of the swarm.  Some attacks target the swarm to only download
@@ -443,13 +474,13 @@ targeting the machines exposed to the network or the user running a client.
 \section{Swarm Attacks}
 
 The \emph{selfish peer} is one popular and well documented attack, also called
-the \emph{free-rider} attack \cite{konrath2007}.  When it unchokes peers it
-informs them of the unchoking but never send them the piece, the attack relies
-on the fact that the act of unchoking is often counted as a contribution to
-their download speed by other clients.  As our peer is seen as a contributing
-peer without actually contributing anything, and other peers do send us pieces.
-Of course, a swarm with a big number of selfish peers will perform badly and
-the attack will defeat itself in such case.
+the \emph{free-rider} attack \cite{konrath2007}.  When the selfish peer
+unchokes peers it informs them of the unchoking but never send them the piece,
+the attack relies on the fact that the act of unchoking is often counted as a
+contribution to their download speed by other clients.  As our peer is seen as
+a contributing peer without actually contributing anything, other peers do send
+us pieces.  Of course, a swarm with a big number of selfish peers will perform
+badly and the attack will defeat itself in such case.
 
 A \emph{sybil attack} works by connecting to a tracker several times with
 different IDs \cite{schafer2009}.  If a client manages several IDs it can
@@ -461,22 +492,22 @@ Another way for a client to download only from the fastest sources is by
 acquiring many peer IPs by repeatedly bugging trackers for more IPs.  The
 client acquires a \emph{large view} of the swarm and can select its download
 sources \cite{sirivianos2007}.  Most of today's trackers will weed out and
-block such clients as such attack uses large amounts of tracker bandwidth.
+block such clients as such an attack uses large amounts of tracker bandwidth.
 
 In a \emph{lying piece possession} attack the client announces that it has the
-rares pieces in the swarm without actually possessing them \cite{konrath2007}.
+rarest pieces in the swarm without actually possessing them \cite{konrath2007}.
 The client then proceed to choke all peers requesting these pieces (as it does
-not have it).  When the peers that actually have the pieces disconnect from the
-swarm the lying client can disconnect itself causing, finally, swarm failure.
-This technique only works for small swarms as the swarm failure occurs in the
-local swarm and not necessarily in the entire swarm, repeating the attack
-several times increases the chance of failing the entire swarm.
+not have them).  When the peers that actually have the rare pieces disconnect
+from the swarm the lying client can disconnect itself causing, finally, swarm
+failure.  This technique only works for small swarms as the swarm failure
+occurs in the local swarm and not necessarily in the entire swarm, repeating
+the attack several times increases the chance of failing the entire swarm.
 
 An \emph{eclipse attack} is a combination of sybil, lying piece possession and
 large view attacks \cite{liogkas2006}.  If an attacker has a lot of
 computational resources he can create several sybil peers (a peer with several
 IDs, and therefore counting as several peers itself) and flood a swarm with
-them.  These sybil peers then connect to many other peers than a typical peer
+them.  These sybil peers then connect to many more peers than a typical peer
 would need to, and lie about possessing all pieces.  The sybil peers never send
 any piece to any other peer but keep all these peers choked.  With more sybils
 than spec abiding clients there is a high probability that the abiding clients
@@ -491,8 +522,8 @@ allow it to work without a tracker, allows for several more types of attacks
 to peer, it was added to the BitTorrent specification once running a tracker
 became a forbidden activity in a handful of places in the world.  The
 BitTorrent DHT is a simple and widely deployed DHT therefore it is perfect for
-use in distributed systems research, including attack more common on different
-systems from BitTorrent.
+use in distributed systems research.  It is often used to test attacks on
+distributed systems in general.
 
 \section{Client Attacks}
 
@@ -502,10 +533,10 @@ TCP the normal TCP handshake must be performed, spoofing the IP address of the
 connecting peer will make the connected peer to answer the handshake towards
 the spoofed IP.  The attack itself does not need a BitTorrent swarm, the swarm
 is only useful to find a big number of IPs (peers IPs) to which the spoofed TCP
-handshake can be sent to.  As uTP becomes more common in BitTorrent the TCP
-handshake is not performed and a smaller number of clients can be used in the
-attack, still, since clients often do fallback to TCP connections, it is a
-viable way of achieving DDoS.
+handshake can be sent to.  As uTP becomes more common in BitTorrent, the TCP
+handshake is not performed and a smaller number of clients (that rely on TCP
+connections only) can be used as intermediate targets.  Still, since clients
+often do fallback to TCP connections, it is a viable way of achieving DDoS.
 
 One big advantage of BitTorrent is the decentralisation of the swarm, there is
 no central point which knows everything the swarm is doing.  Yet this does not
@@ -528,23 +559,23 @@ threads and the external world.}
 \end{figure*}
 
 First of all we need to construct a small BitTorrent client.  This will both
-increase our understanding of BitTorrent an make a reusable piece of code that
-can be tailored into experiments.  This prototype client will connect to a
+increase our understanding of BitTorrent, and make a reusable piece of code
+that can be tailored into experiments.  This prototype client will connect to a
 \emph{single swarm only}, connection to multiple swarms will be possible by
 starting several processes of the client.  There will be no user interface.
 
 \subsection{Prototype Client}
 \label{sec:protocl}
 
-For a single swarm a BitTorrent clients needs to talk to various trackers and
+For a single swarm, a BitTorrent clients needs to talk to various trackers and
 peers at the same time.  It also needs to keep track of several time counters
-for these communications.  Therefore the client must be multi threaded.  This
-becomes an issue since the client needs to read, write, flush and seek files
-depending on the actions taken in response to event from different sources.
-Moreover \emph{the files need to be accessed often}.  One solution would be to
-build the files in memory and create locks on each torrent piece, yet there are
-many torrents of several gigabytes of files which would require too much
-memory.
+for these communications.  Therefore the client must be multithreaded.  This
+becomes an issue since the client needs to read, write, flush and seek files on
+disk depending on the actions taken in response to events from different
+sources.  Moreover \emph{the files need to be accessed often}.  One solution
+would be to build the files in memory and create locks on each torrent piece,
+yet there are many torrents of several gigabytes of files which would require
+too much memory.
 
 The locking must be done on file level, but this ensures for another problem:
 Peers do not communicate in files but in pieces, a single file can have
@@ -592,19 +623,19 @@ are:
 
 \begin{itemize}
 
-\item The torrent file has no limits for its strings, and these strings are
-number prefixed.  Very long strings may cause integer overload.  The
-Transmission and rtorrent clients fail to load torrent files with strings
-longer than a 32-bit unsigned integer.
+\item The torrent file has no size limits for strings contained within it, and
+these strings are number prefixed.  Very long strings may cause \emph{integer
+overflow}.  The Transmission and rtorrent clients fail to load torrent files
+with strings longer than a 32-bit unsigned integer.
 
 \item Character encoding definition was recently added to the BitTorrent spec.
 Yet, the protocol must read several strings in binary and can only enforce
-character encoding after a string has been read.  Therefore bad encoding can
-only be found after the entire string is in memory.
+character encoding after a string has been read.  Therefore \emph{invalid
+encoding} can only be found after the entire string is in memory.
 
 \item The locking issue mentioned in section \ref{sec:protocl} can be
-considered a possibility for a DoS attack.  If big pieces overlap several file
-boundaries of small files deadlock are highly probable and the client would
+considered a possibility for a \emph{DoS attack}.  If big pieces overlap
+several file boundaries, deadlocks are highly probable and the client would
 struggle with too many thread waiting on deadlock timeouts.  This issue can be
 solved to certain extent by the use of message passing instead of locks, as
 described in the same section.
@@ -614,12 +645,13 @@ described in the same section.
 \begin{figure*}[bt]
 \centering
 \includegraphics[width=\textwidth]{boot-sequence}
-\caption[Client Boot]{A BitTorrent Client responsibilities. A BitTorrent client
-must be multi threaded, it must at the same time manage communication with
-several trackers, several peers and the file system.  The figure describes the
-responsibilities needed to maintain a download from a single swarm, extending
-this to several swarms requires the duplication of all threads.  Threads are
-represented by the letter \texttt{T} and queues by the letter \texttt{Q}.}
+\caption[Client Boot]{A BitTorrent Client responsibilities.  A BitTorrent
+client must be multithreaded, it must at the same time manage communication
+with several trackers, several peers and the file system.  The figure describes
+the responsibilities needed to maintain a download from a single swarm,
+extending this to several swarms requires the duplication of all threads.
+Threads are represented by the letter \texttt{T} and queues by the letter
+\texttt{Q}.}
 \label{fig:btseq}
 \end{figure*}
 
