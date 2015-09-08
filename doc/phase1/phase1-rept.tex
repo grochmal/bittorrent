@@ -14,10 +14,10 @@
 \author{Michal Grochmal
   $<$\href{mailto:grochmal@member.fsf.org}{grochmal@member.fsf.org}$>$\\
   \\
-  Department of Electronic Engineering and Computer Science\\
+  School of Electronic Engineering and Computer Science\\
   Queen Mary University of London
 }
-\date{August 2015}
+\date{September 2015}
 
 
 \usepackage[ colorlinks=true
@@ -52,6 +52,8 @@ therefore focused on robustness through decentralisation and scalability.
 Several improvements in these areas make BitTorrent better in the security
 real.  Yet, research work reveal several shortcoming in the security of
 BitTorrent as a distributing system and as a stand alone application.
+
+TODO Add the phrase about 40\% of internet traffic
 \end{abstract}
 
 \newpage
@@ -68,10 +70,16 @@ BitTorrent as a distributing system and as a stand alone application.
 \chapter{BitTorrent Overview}
 
 \emph{BitTorrent} is the most popular peer to peer network, it is well
-established because of a very extensible protocol\footnote{ available at
-\href{http://www.bittorrent.org/beps/bep\_0000.html}
-{www.bittorrent.org/beps/bep\_0000.html} }.  Currently the protocol is extended
-in different ways by different clients and still all clients can interoperate.
+established because of a very extensible protocol \cite{spec0000}.  Currently
+the BitTorrent protocol is extended in different ways by different clients and
+still all clients can interoperate.
+
+In a \emph{peer-to-peer} network the workload is divided between all peers.
+Contrary to the traditional \emph{client-server} architecture in a peer-to-peer
+network each peer is equally privileged, and every peer acts as a client and as
+a server.  To join a BitTorrent network a peer uses a \emph{BitTorrent client},
+which despite its name acts as a client and as a server as part of the
+peer-to-peer network.
 
 \section{Exploit Possibility}
 
@@ -93,15 +101,12 @@ computer running a BitTorrent client is connected to the internet.
 
 As a fall-back, if we fail to find exploitable bugs in the clients, we can
 explore the architecture of \emph{BitTorrent trackers}.  Different BitTorrent
-trackers are deployed in very different ways, e.g. opentracker\footnote{
-available at \href{http://erdgeist.org/arts/software/opentracker/}
-{erdgeist.org/arts/software/opentracker/} } is an open source implementation
-built in C and it covers all needed protocols by itself (even the HTTP protocol
-is implemented as part of that tracker), whilst peertracker\footnote{ available
-at \href{https://github.com/JonnyJD/peertracker}
-{github.com/JonnyJD/peertracker} } is a tracker implementation in PHP that only
-covers the higher protocols and expects a webserver (apache, nginx) to do the
-rest of the job.
+trackers are deployed in very different ways, e.g.~opentracker
+\cite{opentracker2007} is an open source implementation built in C and it
+covers all needed protocols by itself (even the HTTP protocol is implemented as
+part of that tracker), whilst peertracker \cite{peertracker2007} is a tracker
+implementation in PHP that only covers the higher protocols and expects a
+webserver (apache, nginx) to do the rest of the job.
 
 Just as BitTorrent clients, BitTorrent trackers need to deal with
 \emph{protocol extensions} and with connecting clients that might have or have
@@ -110,20 +115,19 @@ and a high probability of bugs while processing user supplied data.
 
 \section{BitTorrent Popularity}
 
-In the past BitTorrent was responsible for as much as 40\% of internet
-traffic\footnote{
-\href{http://www.christopher-parsons.com/Main/wp-content/uploads/2009/04/ipoque-internet-study-08-09.pdf}
-{www.christopher-parsons.com/Main/wp-content/uploads/2009/04/ipoque-internet-study-08-09.pdf}
-} therefore we can be confident that many people use BitTorrent clients.  If
-serious security risks can be found in BitTorrent clients these will impact a
-big number of users.
+In the past BitTorrent was responsible for as much as 40\% of internet traffic
+\cite{ipoque2009} therefore we can be confident that many people use BitTorrent
+clients.  If serious security risks can be found in BitTorrent clients these
+will impact a big number of users.
+
+TODO: shutdown of what?
 
 Contrary to earlier peer-to-peer and/or file sharing networks BitTorrent is
 much more robust against shutdown.  It is very hard to stop a BitTorrent
 network once it is started, also it is hard to find what is downloaded and what
 is uploaded.  Yet, with the increase of computation power it might be possible
 to pinpoint some of the data to the users downloading it.  To solve this issue
-clients like tribler \emph{zeilemaker2011} build several anonymity mechanisms
+clients like tribler \cite{zeilemaker2011} build several anonymity mechanisms
 into BitTorrent, although these are not yet mature.
 
 BitTorrent is a very good file sharing network for \emph{lawful files}.
@@ -139,15 +143,21 @@ purposes.
 \centering
 \begin{tabular}{|l|r|l|}
 \toprule
-client              & market share  & source code available? \\
+client                & market share  & source code available? \\
 \midrule
-uTorrent            &        49.3\% & no                     \\
-Vuze (Azureus)      &        19.2\% & yes                    \\
-BitTorrent mainline &        10.0\% & yes (not maintained)   \\
-BitComet            &         4.2\% & no                     \\
-Transmission        &         3.7\% & yes                    \\
-libtorrent/rtorrent &         0.5\% & yes                    \\
-Other/Unknown       &         4.7\% & N/A                    \\
+uTorrent
+  \cite{utorrent2005} &        49.3\% & no                     \\
+Vuze (Azureus)
+  \cite{vuze2003}     &        19.2\% & yes                    \\
+BitTorrent mainline
+  \cite{btm2001}      &        10.0\% & yes (not maintained)   \\
+BitComet
+  \cite{bitcomet2003} &         4.2\% & no                     \\
+Transmission
+  \cite{transm2005}   &         3.7\% & yes                    \\
+libtorrent/rtorrent
+  \cite{rtorrent2005} &         0.5\% & yes                    \\
+Other/Unknown         &         4.7\% & N/A                    \\
 \bottomrule
 \end{tabular}
 \caption[BitTorrent Market Share]{BitTorrent Market Share: uTorrent leads the
@@ -163,22 +173,21 @@ BitTorrent clients is much easier if the source code is available,
 unfortunately not all clients make their source code available.  Table
 \ref{tab:market} shows the \emph{market share} and whether the \emph{source
 code} is available for the most common BitTorrent clients, it is combined from
-data available at torrentfreak\footnote{
-\href{http://torrentfreak.com/utorrent-keeps-bittorrent-lead-bitcomet-fades-away-110916/}
-{torrentfreak.com/utorrent-keeps-bittorrent-lead-bitcomet-fades-away-110916/} }
-and tribler\footnote{ \href{http://forum.tribler.org/viewtopic.php?f=2\&t=368}
-{forum.tribler.org/viewtopic.php?f=2\&t=368} }.
+data available at torrentfreak \cite{vandersar2011} and tribler
+\cite{tforum2011}.
 
 The most popular BitTorrent client \emph{uTorrent} is the work of the people
 that created and maintained the mainline BitTorrent before it was abandoned.
 uTorrent was the first to implement uTP, a protocol based on UDP that has its
 own congestion management.  BitTorrent sends many synchronization messages and
 these are prioritised as high as any other TCP traffic, this was a problem in
-which BitTorrent "slowed down" the network.  uTP is resistant to lost messages
-and do not tries to maintain a connection as TCP, this allows for uTP to be
-prioritised lower than TCP traffic in the network.  Given that BitTorrent is
-robust against lost synchronisation messages, the introduction of uTP allowed
-it to operate together with other network services.
+which BitTorrent ``slowed down'' the network.  uTP is resistant to lost
+messages and do not tries to maintain a connection as TCP, this allows for uTP
+to be prioritised lower than TCP traffic in the network.  Given that BitTorrent
+is robust against lost synchronisation messages, the introduction of uTP
+allowed it to operate together with other network services.
+
+TODO: something different from ``slowed down''
 
 % clever trick to clear the pages before chapter openings
 \clearpage{\pagestyle{empty}\cleardoublepage}
@@ -188,10 +197,10 @@ it to operate together with other network services.
 \centering
 \includegraphics[width=\textwidth]{arch-overview}
 \caption[Architecture Overview]{BitTorrent Architecture.  Dotted lines
-represent communication with the tracker which inform peers of other peers.
+represent communication with the tracker, which inform peers of other peers.
 Strong lines are connections between peers that know of each other and
-negotiate pieces, request download of pieces and are either choked or unchoked
-on this download.  A tracker serves lists of peers across several swarms.  A
+negotiate pieces, request download of pieces, and are either choked or unchoked
+on these downloads.  A tracker serves lists of peers across several swarms.  A
 machine can be several peers at the same time, but it needs to connect
 separately to the tracker as each peer.}
 \label{fig:arch}
@@ -213,8 +222,9 @@ The \emph{torrent file} (metadata file) contains:
 A \emph{tracker} is a server that coordinates the distribution of the files.
 The files are distributed by \emph{peers} (BitTorrent client users) that
 connect directly to other \emph{peers}.  The way that the peers know about each
-other is by requesting a list of peers, which the \emph{tracker} maintains.  A
-peer that requests a list of peers is also added to the list of peers.
+other is by requesting a \emph{tracker} for a list of peers, which the
+\emph{tracker} maintains.  A peer that requests a list of peers is also added
+to the list of peers.
 
 Users (peers) are either \emph{seeders} or \emph{leechers}.  \emph{Seeders} are
 peers that already have all the files described in the torrent and only upload
@@ -228,58 +238,60 @@ announces all \emph{pieces} it has to all other peers it connects to, and all
 peers coordinate the exchange of pieces between them.  The torrent file
 describes how the files are divided into pieces and it also contains the SHA1
 checksum of each piece.  All pieces but the last one in the torrent must be of
-the same size, the last piece can be smaller.  The number of pieces depends on
-the total size of the files to be exchanged.  Often transferring small files is
-more efficient in small pieces and large files in big pieces, more pieces give
-a better cooperation chance but too many pieces are hard to maintain metadata
-about.
+the same size, the last piece can be smaller.  The size of the piece and number
+of pieces depends on the total size of the files to be exchanged.  Often,
+transferring small files is more efficient in small pieces and large files in
+big pieces: more pieces give a better cooperation chance but too many pieces
+are hard to maintain metadata about.
 
 Sometimes two peers cannot transfer an \emph{entire} piece over the connection,
 either because UDP (uTP) is used or the TCP connection is interrupted.  The
-pieces are further subdivided into \emph{block} which are the smallest chunks
+pieces are further subdivided into \emph{blocks} which are the smallest chunks
 of data exchanged between peers.  A peer receiving a piece must keep track of
 received blocks and build the piece from them.  There are no checksums for the
-blocks in the BitTorrent file, therefore the integrity can only be verified
-after all blocks are collected into a piece.
+blocks in the torrent file, therefore the integrity can only be verified after
+all blocks are collected into the piece.
 
 \section{How the Process is Started}
 
-A \emph{peer} decides that he wants to share a group of files with others.
-This peer creates a \emph{torrent file} that includes the names of the files,
-the rules for the division of these files into \emph{pieces} of data, the SHA1
-checksum of each piece and at least one tracker.  The \emph{peer} publishes the
-\emph{torrent file} in any way he seems fit, for simplicity let's say that he
-publishes it on his personal website.
+Bob decides that he wants to share a group of files with others.  He creates a
+\emph{torrent file} that includes the names of the files, the rules for the
+division of these files into \emph{pieces} of data, the SHA1 checksum of each
+piece and at least one tracker.  Bob publishes the \emph{torrent file} in any
+way he sees fit, for simplicity let's say that he publishes it on his personal
+website.
 
-Depending of the \emph{tracker} used the original peer might need to upload the
-torrent file to the tracker.  Trackers may work by registering a torrent every
-time a new peer with an unknown torrent file connect, yet it is more common
-that trackers ask for a \emph{torrent file upload} as a form of torrent
-registration.  If the torrent is uploaded to the tracker, the tracker can
-extract the full metadata from the torrent (during a connection to the tracker
-the peer only sends the checksum of a part of the metadata).  Often tracker
-provide some sort of a \emph{search function} for torrents for which they need
-the full metadata.  Note that anyone can upload any torrent file to any
-tracker, there is no requirement that the uploader has the files described.
+Depending of the \emph{tracker} used, Bob may need to upload the torrent file
+to the tracker.  A handful of trackers register a torrent every time a new peer
+with an unknown torrent file connects, yet it is more common that trackers ask
+for a \emph{torrent file upload} as a form of torrent registration.  If a
+torrent file is uploaded to the tracker, the tracker can extract the full
+metadata about the torrent (during a connection to the tracker the peer only
+sends the checksum of a part of the metadata).  Often trackers provide some
+sort of a \emph{search function} for torrents, for which they need the full
+metadata.  Note that anyone can upload any torrent file to any tracker, there
+is no requirement that the uploader has the files described in the torrent
+file.
 
-The peer loads his torrent file into a \emph{BitTorrent client}.  The
-\emph{BitTorrent client} identifies that the peer has the files specified in
-the torrent file and informs the trackers (the ones specified in the torrent
-file) of this fact.  The \emph{peer} becomes the first \emph{seeder} of this
-\emph{torrent}.
+Bob loads his torrent file into a \emph{BitTorrent client}.  The
+\emph{BitTorrent client} identifies that Bob's computer has the files specified
+in the torrent file and informs the trackers (the ones specified in the torrent
+file) of this fact.  Bob becomes the first \emph{seeder} of his \emph{torrent}.
 
-A visitor to the original peer's website downloads the torrent file and loads
-it into her \emph{BitTorrent client}.  The client figures out that she does not
-have the files and asks the tracker for a \emph{list of peers} to downloads the
-files from.  She becomes the first \emph{leecher}.  The tracker informs the new
-leecher of the \emph{seeder}, and the leecher connects directly to the seeder
-to negotiate a \emph{piece} to download.  This negotiation happens several
-times before all pieces are downloaded.
+Alice visits Bob's personal website, downloads the torrent file and loads it
+into her \emph{BitTorrent client}.  Her client figures out that she does not
+have the files on her computer and asks the tracker for a \emph{list of peers}
+to downloads the files from.  Alice becomes the first \emph{leecher}.  The
+tracker informs the new leecher (Alice) of the \emph{seeder} (Bob) by answering
+with a list containing the IP of Bob's computer, and Alice's BitTorrent client
+connects directly to Bob's BitTorrent client to negotiate a \emph{piece} to
+download.  This negotiation happens several times before all pieces are
+downloaded.
 
-Whilst the first leecher downloads the files from the first seeder a \emph{new
-visitor} might visit the website, download the torrent file and load it into
-his BitTorrent client.  He will then be directed by the tracker to download
-pieces of the files from both the seeder and the first leecher.
+Whilst Alice downloads the files from Bob, Charlie visits Bob's website,
+download the torrent file and load it into his BitTorrent client.  Charlie will
+then be directed by the tracker to download pieces of the files from both Bob
+and Alice, even \emph{before Alice has completed her download}.
 
 Once a \emph{leecher} finishes the download it becomes a \emph{seeder} and
 keeps uploading file pieces to the network.  The more peers (seeders and
@@ -292,7 +304,7 @@ single torrent.
 
 Three \emph{swarms} can be seen in Figure \ref{fig:arch}, one on the left, one
 in the centre and one on the far right.  The BitTorrent client represented by
-the orange box in the middle is part of the left and centre swarm as two
+the orange box in the middle is part of the left and centre swarms as two
 independent peers.  All peers in the left swarm communicate with the tracker in
 the middle, note that not all peers in the swarm are connected to all other
 peers in the swarm.  The swarm in the middle is managed by both trackers, some
@@ -318,7 +330,7 @@ of the piece the peer selects a handful of peers (5-6 peers in common practice)
 and uploads only to them.  An interested peer (a peer that is requesting a
 piece) to which a piece is uploaded is called a \emph{unchoked} peer, whilst an
 interested peer that is asked to wait is called a \emph{choked} peer.  Every
-connected peer is made aware of its status, i.e. whether this peer is choking
+connected peer is made aware of its status, i.e.~whether this peer is choking
 it or is it leaving it unchoked.  A choked peer is therefore aware that it will
 not receive the piece straight away and can either wait or request the piece
 from another peer.
@@ -345,7 +357,7 @@ also inform all unchoked peers that they are unchoked and all other peers that
 they are choked.
 
 Selecting peers to be unchoked is based on the highest contribution of these
-peers to the selecting peer's \emph{download speed}, i.e. the peers that sent
+peers to the selecting peer's \emph{download speed}, i.e.~the peers that sent
 us more data.  Yet, some unchoked peers are selected at random.  Say, that from
 the 6 peers that shall be selected to be unchoked peers 5 are selected based on
 the amount of data downloaded from them and the remaining peer is selected at
@@ -366,7 +378,7 @@ that BitTorrent clients are connected to several swarms at once results in
 different implementations of the reciprocity principle.
 
 Ambiguous behaviour happens because some BitTorrent clients evaluate choking
-and unchoking of peers only within a \emph{single swarm} (i.e. a single torrent
+and unchoking of peers only within a \emph{single swarm} (i.e.~a single torrent
 file), whilst other clients evaluate it based on \emph{all swarms}
 \cite{zeilemaker2011} currently connected to (or connected once upon a time) by
 the client.
@@ -402,7 +414,7 @@ When a peer connects to a tracker it issues a request for a number IPs of other
 peers.  The tracker responds the request with a \emph{random} assortment of
 peer IPs and a time after which the peer should \emph{repeat its request to the
 tracker}.  The tracker uses these repeated requests as life beats of the peers
-in the swarm, i.e. a peer that do not repeat the request is considered dead and
+in the swarm, i.e.~a peer that do not repeat the request is considered dead and
 its IP will not be given to other peers.
 
 A peer keeps a list of other peer IPs and stays connected to a \emph{subset} of
@@ -565,10 +577,10 @@ they're started, the boot process described in Figure \ref{fig:btseq} becomes
 quite complex.  The client is started as a single thread and performs all
 needed verification and setup of the files and global state before building any
 threads or \emph{queues}.  The queues are then created before the threads.
-Monitor threads start further threads that would perform actual work (e.g.
-connecting and chatting to a peer), these monitor threads are also responsible
-for restarting any failed children threads.  Once all threads are started the
-main thread loops forever monitoring the monitor threads.
+Monitor threads start further threads that would perform actual work
+(e.g.~connecting and chatting to a peer), these monitor threads are also
+responsible for restarting any failed children threads.  Once all threads are
+started the main thread loops forever monitoring the monitor threads.
 
 \subsection{Further Work}
 
