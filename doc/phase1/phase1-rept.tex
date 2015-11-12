@@ -548,7 +548,142 @@ information about who downloads what.  Curiously enough the eavesdropping point
 need to download most pieces from each swarm to check what the swarm is
 actually serving.
 
-\section{The Work that will be Done}
+\section{Methodology}
+
+To understand security aspects we need to analyse the BitTorrent clients.  Two
+common approaches of analysing (or testing) software are \emph{black box} and
+\emph{white box} analysis.  The black box approach analyses the software
+without in deep knowledge about its architecture, i.e. the software is treated
+as a black box.  White box analysis tries to understand and algorithmically
+analyse the architecture of the software.  In-between approaches exist, and are
+often referred as grey box techniques.
+
+Black, white or grey box techniques are not used exclusively to find security
+flaws, although they are most often used to do so.  These techniques of
+analysis can be used to discover several \emph{software properties}, not
+necessarily related to security.  Nevertheless, we propose the use of black
+box, grey box and white box techniques to analyse BitTorrent clients in search
+for security flaws.
+
+TODO: a paragraph stating why this is important.  (Maybe i can just move some
+text around?)
+
+\subsection{Black Box}
+
+\emph{Penetration testing} is the most common black box technique used to find
+security flaws.  During penetration testing we use known exploits --- scripts
+that trigger known security flaws --- to test new software.  We also may
+combine parts of these know exploits and produce pseudo-new exploits.  To
+perform the testing itself we will use \emph{Metasploit}\cite{metasploit2007},
+the most influential penetration testing tool today\cite{wallace2013}.
+
+Metasploit is a commercial product, developed by Rapid7\cite{rapid2009}; it is
+ever evolving and new (known) exploits are added almost daily.  The fact that
+Metasploit is kept up to date is the biggest contributor to its success.
+Metasploit is a complex tool.  It is not only a collection of exploits but also
+a full \emph{scripting and reporting engine}, fortunately its documentation is
+extensive\cite{kennedy2011,weidman2014,agarwal2013,refai2006}.  The process of
+combining parts of existing exploits into pseudo-new exploits is particularly
+convoluted in Metasploit.  A good deal of reading will be needed to understand
+it, but there is no lack of material to read.  The understanding of Metasploit
+will provide us with a good understanding of where penetration testing stands
+today.
+
+It is worth noting that Metasploit is a reporting tool\cite{marquez2010}.  In
+the industry, the final report from a penetration test is the most important
+outcome of it.  The Metasploit engine stores the logs off all tests performed
+during the penetration test and can perform searches and aggregation on this
+log data.  For the purposes of studying a single program the reporting engine
+is not attractive, but for a distributed system akin of BitTorrent the
+Metasploit reporting engine might be a useful tool to \emph{understand what
+happens in the network}.
+
+Alternatives to Metasploit exist.  The major argument against Metasploit is its
+\emph{slow execution speed}.  Written in ruby, an interpreted language,
+Metasploit cannot compete with compiled competitors.  Python is the next choice
+in the penetration testing community, thanks to its huge number of libraries
+and packages\cite{seitz2009,seitz2014}.  Still, the approach of the alternative
+tools to Metasploit --- in the form of several python packages --- often
+deviates from the black box approach and enters the \emph{grey box} territory.
+
+\subsection{Grey Box}
+
+\emph{Fuzzing} is the most common grey box technique.  It is not offered or
+facilitated by Metasploit but can be made easier by several of its
+competitors\cite{seitz2009}.  Grey box techniques, fuzzing included, can find
+unknown exploits.  Once black box techniques cannot tell us anything more about
+BitTorrent flaws related to security, we will focus on fuzzing.
+
+The Metaploit alternatives excel at fuzzing\cite{mwr2014} but are mostly
+programming solutions, not a tool set.  We will need our own communication with
+the BitTorent clients and/or network before attempting the fuzzing.  We will
+produce a \emph{simple BitTorrent client}, capable of communicating over all
+protocols involved, to feed fuzzed input to the actual BitTorrent clients.
+This is explored further in \ref{sec:protocl}.
+
+\subsection{White Box}
+
+Code auditing and debugging are other ways of discovering security critical
+bugs.  And, as this means that we are analysing the architecture of the
+software, these are classified as \emph{white box techniques}.  Once we exhaust
+what can be achieved with black box and grey box techniques we will turn to
+white box techniques in order to explore BitTorrent further.
+
+BitTorrent clients are written in a plethora of different programming languages
+and several of them are \emph{closed source}, moreover, the most popular
+BitTorrent clients are closed source.  Therefore source code auditing might
+prove to be very difficult.  The fact that clients are written in different
+programming languages makes the debugging (each client in its own language
+debugger) of each client impossible to compare with another client.  A
+different approach to debugging with the debugger of the relevant programming
+language will need to be taken: debugging at \emph{assembly level}.
+
+Debugging at a low level makes sense for security purposes, the majority of
+security flaws happen during the communication of a piece of software with the
+operating system or with another piece of software (which also means
+communication with the operating system, which is mediating).  In other words,
+the vast majority of security flaws happen close to \emph{system calls}; and
+system calls are easy to recognise at the assembly level, no matter which
+programming language the BitTorrent client has been written in.
+
+To analyse software at the assembly level we will need to \emph{disassemble} it
+first.  The most popular disassembler is currently IDA Pro\cite{idapro2005}.
+IDA Pro present disassembled patterns (function calls, data structures or
+system calls) as a net of interconnected nodes.  There is a lot of guess work
+in the discovery of these patterns, but the application binary interface
+standards make this guess work somewhat easier.
+
+One weakness of IDA Pro is that it does not follow \emph{function pointers}, a
+necessity in analysing software that runs inside a \emph{virtual machine} (e.g.
+Java or Python).  An alternative to IDA Pro that do follow function pointers is
+jakstab\cite{kinder201}.  jakstab is not as user friendly or popular as IDA Pro
+but it shall be much more useful when analysing BitTorrent clients written in
+languages that run on a virtual machine.
+
+Still, the \emph{most popular BitTorrent client today} is uTorrent, which is
+written in C++ and is closed source.  IDA Pro shall prove sufficient to
+disassemble and analyse this client.  C++ code shall not depend too deeply on
+function pointers.
+
+\subsection{Concurrency}
+
+Contrary to language specific debuggers, disassemblers do not deal with
+concurrency.  To be fair, even most debuggers struggle to deal with concurrency
+effectively.  BitTorrent is \emph{concurrent by design} and, therefore, it will
+present us with a challenge on how to analyse it.
+
+On the other hand, if successful, the \emph{disassembly analysis of hugely
+concurrent software} can be used to analyse completely distinct pieces of
+software.  Software not necessarily related to BitTorrent.
+
+\section{The Prototype Client}
+\label{sec:protocl}
+
+We need to construct a small BitTorrent client.  This will both increase our
+understanding of BitTorrent, and make a reusable piece of code that can be
+tailored into experiments.  This prototype client will connect to a
+\emph{single swarm only}, connection to multiple swarms will be possible by
+starting several processes of the client.  There will be no user interface.
 
 \begin{figure*}[bt]
 \centering
@@ -557,15 +692,6 @@ actually serving.
 threads and the external world.}
 \label{fig:evcon}
 \end{figure*}
-
-First of all we need to construct a small BitTorrent client.  This will both
-increase our understanding of BitTorrent, and make a reusable piece of code
-that can be tailored into experiments.  This prototype client will connect to a
-\emph{single swarm only}, connection to multiple swarms will be possible by
-starting several processes of the client.  There will be no user interface.
-
-\subsection{Prototype Client}
-\label{sec:protocl}
 
 For a single swarm, a BitTorrent clients needs to talk to various trackers and
 peers at the same time.  It also needs to keep track of several time counters
@@ -613,7 +739,7 @@ Monitor threads start further threads that would perform actual work
 responsible for restarting any failed children threads.  Once all threads are
 started the main thread loops forever monitoring the monitor threads.
 
-\subsection{Further Work}
+\section{Further Work}
 
 Once we have a working client we will try to preform attacks against it.  A
 handful of issues with the ambiguity of BitTorrent spec allows for
