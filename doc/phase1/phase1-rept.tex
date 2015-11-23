@@ -550,6 +550,13 @@ actually serving.
 
 \section{Methodology}
 
+We will attempt a security analysis of distributed systems.  BitTorrent is the
+most accessible and available distributed system in the wild, therefore its
+analysis will have several insights into distributed systems in general.  We
+will try \emph{increasingly expensive} techniques for the analysis.  Several
+techniques will rely on on work that happened largely outside of the academic
+community.
+
 To understand security aspects we need to analyse the BitTorrent clients.  Two
 common approaches of analysing (or testing) software are \emph{black box} and
 \emph{white box} analysis.  The black box approach analyses the software
@@ -565,8 +572,15 @@ necessarily related to security.  Nevertheless, we propose the use of black
 box, grey box and white box techniques to analyse BitTorrent clients in search
 for security flaws.
 
-TODO: a paragraph stating why this is important.  (Maybe i can just move some
-text around?)
+Security flaws happen when undesired behaviour result from input that has not
+been seen before (and, often, has not been sanitised properly).  We need
+
+TODO: a paragraph about coverage (kcov)
+\cite{kcov2010}
+
+* taint analysis
+
+TODO: a paragraph about the challenge of concurrency (maybe not in here)
 
 \subsection{Black Box}
 
