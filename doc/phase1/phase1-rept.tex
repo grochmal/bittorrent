@@ -17,7 +17,7 @@
   School of Electronic Engineering and Computer Science\\
   Queen Mary University of London
 }
-\date{September 2015}
+\date{November 2015}
 
 
 \usepackage[ colorlinks=true
@@ -573,14 +573,19 @@ box, grey box and white box techniques to analyse BitTorrent clients in search
 for security flaws.
 
 Security flaws happen when undesired behaviour result from input that has not
-been seen before (and, often, has not been sanitised properly).  We need
+been seen before (and, often, has not been sanitised properly).  If we track
+the input through the program we follow through the processing path that might
+present security related bugs, i.e. we will perform \emph{taint analysis} of
+the program.  In the taint analysis we consider the input to be tainted until
+it is fully sanitised.
 
-TODO: a paragraph about coverage (kcov)
-\cite{kcov2010}
-
-* taint analysis
-
-TODO: a paragraph about the challenge of concurrency (maybe not in here)
+All three groups of techniques (black, grey and white box) shall give us some
+results in terms of undesired behaviour.  Yet, we need to somehow compare how
+many undesired behaviours we produce in relation to all behaviours presented by
+the program.  To achieve this comparison we will use \emph{coverage tests}.  We
+will test how much of the program is covered by each technique before
+attempting a more expensive technique.  We will use kcov\cite{kcov2010} for the
+coverage tests.
 
 \subsection{Black Box}
 
@@ -679,16 +684,29 @@ written in C++ and is closed source.  IDA Pro shall prove sufficient to
 disassemble and analyse this client.  C++ code shall not depend too deeply on
 function pointers.
 
+The fact that we will need to work on assembly level to be able to compare the
+results between different BitTorrent clients is another reason to use kcov as
+the coverage test.  kcov is a coverage testing tool for \emph{binaries},
+therefore it is programming language agnostic.
+
 \subsection{Concurrency}
 
 Contrary to language specific debuggers, disassemblers do not deal with
 concurrency.  To be fair, even most debuggers struggle to deal with concurrency
 effectively.  BitTorrent is \emph{concurrent by design} and, therefore, it will
-present us with a challenge on how to analyse it.
+present us with a \emph{challenge} on how to analyse it.
 
 On the other hand, if successful, the \emph{disassembly analysis of hugely
 concurrent software} can be used to analyse completely distinct pieces of
 software.  Software not necessarily related to BitTorrent.
+
+Another \emph{challenge} that concurrency on a distributed system level will
+pose for us are the coverage measures.  The process does not flow in a linear
+manner through the program instructions in a concurrent program, therefore
+coverage of all paths from the start of the program to all exit points is not
+enough for a meaningful measure.  Instead we will need to discover
+\emph{sequences of instructions} common to different clients and use these
+sequences as a measure of coverage.
 
 \section{The Prototype Client}
 \label{sec:protocl}
