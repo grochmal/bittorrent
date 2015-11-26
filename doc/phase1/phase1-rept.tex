@@ -587,6 +587,12 @@ will test how much of the program is covered by each technique before
 attempting a more expensive technique.  We will use kcov\cite{kcov2010} for the
 coverage tests.
 
+Logs from the coverage tests will allow us to synchronise the techniques used.
+When advancing towards a more expensive technique the coverage logs will be
+able to tell us whether the more expensive technique reaches pieces of the
+program that the earlier technique could not reach.  Moreover, the logs will be
+a good \emph{comparison} between the techniques used.
+
 \subsection{Black Box}
 
 \emph{Penetration testing} is the most common black box technique used to find
@@ -639,6 +645,12 @@ the BitTorent clients and/or network before attempting the fuzzing.  We will
 produce a \emph{simple BitTorrent client}, capable of communicating over all
 protocols involved, to feed fuzzed input to the actual BitTorrent clients.
 This is explored further in \ref{sec:protocl}.
+
+Fuzzing is a popular technique\cite{dai2010,bekrar2011}.  And it has been tried
+in distributed systems \cite{godefroid2012,banks2006}, akin of BitTorrent.
+\emph{Taint analysis} work\cite{wang2010} often wanders into fuzzing as both
+deal with the input sanitisation.  Also a middle ground with white box
+techniques\cite{ganesh2009} can be seen within taint analysis work.
 
 \subsection{White Box}
 
